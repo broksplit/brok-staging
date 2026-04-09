@@ -1,0 +1,45 @@
+### **Avvio unico**
+
+cd c:\Users\altro\Desktop\brok
+
+docker compose up -d --build
+
+- **Interfaccia:** [http://localhost:5173](http://localhost:5173/)
+- **API / Swagger:** http://localhost:8000/docs
+- **Postgres (da host):** `localhost:15432` — utente `brok`, password `brok_dev`, database `brok`
+
+Ecco i comandi coerenti con il repo (Vite inoltra `/api` verso **`localhost:8001`**, Postgres in Docker è sulla **`15432`**).
+
+
+
+
+Ecco i comandi coerenti con il repo (Vite inoltra /api verso localhost:8001, Postgres in Docker è sulla 15432).
+
+
+
+1. Database (PostgreSQL)
+cd c:\Users\altro\Desktop\brok
+docker compose up -d db
+Host: localhost · porta 15432 · DB brok · user brok · password brok_dev
+2. Backend (FastAPI)
+cd c:\Users\altro\Desktop\brok\backend
+.\venv\Scripts\Activate.ps1
+# se non usi venv: pip install -r requirements.txt
+Nel file backend\.env (copia da .env.example se serve) imposta almeno:
+
+DATABASE_URL=postgresql+asyncpg://brok:brok_dev@localhost:15432/brok
+JWT_SECRET=una-chiave-segreta-lunga
+FRONTEND_URL=http://localhost:5173
+Poi avvia sulla 8001 (come da vite.config.ts):
+
+python -m uvicorn app.main:app --reload --port 8001
+3. Frontend (Vite)
+cd c:\Users\altro\Desktop\brok\frontend
+npm install
+npm run dev
+App: http://localhost:5173 · API via proxy: /api → backend 8001
+Opzione tutto in Docker (db + backend sulla 8000):
+
+cd c:\Users\altro\Desktop\brok
+docker compose up -d --build
+In quel caso il frontend va comunque in locale con npm run dev e in frontend\.env (o proxy in vite.config) punta l’API a http://localhost:8000 invece di 8001, altrimenti non combacia. Per sviluppo tipico: solo db in Docker + backend e frontend in locale come sopra.

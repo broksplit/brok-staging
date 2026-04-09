@@ -1,0 +1,407 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  brøk — Solid matte dark-green design system.
+  Layered mesh background + opaque elevated panels, subtle borders, soft shadows.
+*/
+
+@layer base {
+  :root {
+    /* ── Mesh background (body only) ── */
+    --brok-mesh-1: rgba(27, 94, 55, 0.22);
+    --brok-mesh-2: rgba(46, 125, 82, 0.12);
+    --brok-mesh-3: rgba(12, 42, 28, 0.85);
+
+    /* ── Legacy glass tokens (kept for non-popup decorative use) ── */
+    --glass-highlight: rgba(255, 255, 255, 0.14);
+    --glass-edge: rgba(255, 255, 255, 0.09);
+    --glass-fill: rgba(255, 255, 255, 0.055);
+    --glass-fill-strong: rgba(255, 255, 255, 0.09);
+
+    /* ── Solid surface tokens ── */
+    --surface-base: #040a08;
+    --surface-raised: #0b1710;
+    --surface-overlay: #0f1e15;
+    --surface-popover: #142318;
+    --surface-chrome: #0a1610;
+    --surface-input: #060e0a;
+
+    /* ── Border tokens ── */
+    --border-default: #1e3628;
+    --border-subtle: #162a1e;
+    --border-focus: #2a8f5c;
+
+    /* ── Shadow tokens ── */
+    --shadow-panel: 0 4px 28px -6px rgba(0, 0, 0, 0.6);
+    --shadow-popover: 0 16px 48px -12px rgba(0, 0, 0, 0.7);
+    --shadow-drawer: -12px 0 48px -8px rgba(0, 0, 0, 0.55);
+    --shadow-section: 0 2px 12px -4px rgba(0, 0, 0, 0.4);
+
+    /* ── Radius tokens ── */
+    --radius-sm: 0.625rem;
+    --radius-md: 0.875rem;
+    --radius-lg: 1.125rem;
+    --radius-xl: 1.25rem;
+
+    /* ── Highlight (top-edge glint on elevated surfaces) ── */
+    --highlight-subtle: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  }
+
+  html {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    color: #dfece6;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+      'Helvetica Neue', Arial, sans-serif;
+    font-feature-settings: 'kern' 1, 'liga' 1;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    background-color: #040a08;
+    background-image:
+      radial-gradient(ellipse 100% 80% at 50% -30%, var(--brok-mesh-1), transparent 55%),
+      radial-gradient(ellipse 70% 50% at 100% 0%, var(--brok-mesh-2), transparent 50%),
+      radial-gradient(ellipse 60% 45% at 0% 100%, rgba(76, 175, 125, 0.1), transparent 45%),
+      radial-gradient(ellipse 90% 60% at 50% 100%, var(--brok-mesh-3), transparent 55%),
+      linear-gradient(180deg, #061510 0%, #040a08 40%, #030806 100%);
+    background-attachment: fixed;
+  }
+
+  #root {
+    isolation: isolate;
+  }
+
+  ::selection {
+    background: rgba(27, 94, 55, 0.45);
+    color: #f4faf7;
+  }
+}
+
+@layer components {
+  /* Primary frosted panel — cards, sections */
+  .glass-card {
+    border-radius: 1.125rem;
+    border: 1px solid var(--glass-edge);
+    background: linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.09) 0%,
+      var(--glass-fill) 40%,
+      rgba(255, 255, 255, 0.02) 100%
+    );
+    backdrop-filter: blur(28px) saturate(1.65);
+    -webkit-backdrop-filter: blur(28px) saturate(1.65);
+    box-shadow:
+      0 4px 28px -6px rgba(0, 0, 0, 0.55),
+      0 0 0 1px rgba(0, 0, 0, 0.2) inset,
+      inset 0 1px 0 0 var(--glass-highlight);
+  }
+
+  .glass-card-interactive {
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.25s ease,
+      transform 0.2s ease;
+  }
+
+  .glass-card-interactive:hover {
+    border-color: rgba(255, 255, 255, 0.16);
+    background: linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.07) 45%,
+      rgba(255, 255, 255, 0.03) 100%
+    );
+    box-shadow:
+      0 12px 40px -8px rgba(0, 0, 0, 0.6),
+      0 0 0 1px rgba(0, 0, 0, 0.25) inset,
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
+  }
+
+  /* Chrome: sidebar, tab bar, sticky headers */
+  .glass-chrome {
+    border-color: rgba(255, 255, 255, 0.08);
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.035) 100%
+    );
+    backdrop-filter: blur(40px) saturate(1.75);
+    -webkit-backdrop-filter: blur(40px) saturate(1.75);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  }
+
+  /* Dropdowns / popovers — slightly more opaque for readability */
+  .glass-popover {
+    border-radius: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: linear-gradient(
+      180deg,
+      rgba(28, 48, 36, 0.82) 0%,
+      rgba(12, 24, 18, 0.88) 100%
+    );
+    backdrop-filter: blur(32px) saturate(1.6);
+    -webkit-backdrop-filter: blur(32px) saturate(1.6);
+    box-shadow:
+      0 16px 48px -12px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+  }
+
+  /* Full-height drawer */
+  .glass-drawer {
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.04) 0%,
+      rgba(8, 18, 12, 0.92) 18%
+    );
+    backdrop-filter: blur(36px) saturate(1.65);
+    -webkit-backdrop-filter: blur(36px) saturate(1.65);
+    box-shadow: -12px 0 48px -8px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Form controls */
+  .glass-field {
+    @apply px-4 text-brok-inverse placeholder:text-brok-muted/75 min-w-0;
+    border-radius: 0.875rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(0, 0, 0, 0.22);
+    backdrop-filter: blur(12px) saturate(1.2);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+
+  .glass-field:focus {
+    outline: none;
+    border-color: rgba(76, 175, 125, 0.45);
+    box-shadow:
+      inset 0 1px 3px rgba(0, 0, 0, 0.28),
+      0 0 0 3px rgba(27, 94, 55, 0.35);
+  }
+
+  .glass-field:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  /* Secondary / ghost buttons */
+  .glass-btn {
+    @apply inline-flex items-center justify-center font-medium text-brok-inverse;
+    border-radius: 0.875rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .glass-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+
+  .glass-btn:active {
+    transform: scale(0.98);
+  }
+
+  /* Primary CTA — solid brand on glass context */
+  .glass-btn-primary {
+    @apply inline-flex items-center justify-center font-semibold text-white;
+    border-radius: 0.875rem;
+    background: linear-gradient(180deg, #2a8f5c 0%, #1b5e37 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      0 4px 20px -4px rgba(27, 94, 55, 0.55),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.15);
+    transition: filter 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  }
+
+  .glass-btn-primary:hover {
+    filter: brightness(1.06);
+    box-shadow:
+      0 8px 28px -6px rgba(27, 94, 55, 0.6),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .glass-btn-primary:active {
+    transform: scale(0.98);
+  }
+
+  /* Modal / overlay scrim */
+  .glass-scrim {
+    background: rgba(2, 10, 8, 0.62);
+    backdrop-filter: blur(10px) saturate(1.2);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  }
+
+  /* Avatar / icon well */
+  .glass-avatar-placeholder {
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  /* Inline token / chip container (e.g. search tags) */
+  .glass-inset-row {
+    border-radius: 0.875rem;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: rgba(0, 0, 0, 0.22);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Muted filled chip (status badges) */
+  .glass-chip-muted {
+    @apply text-brok-muted;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  /* Nav item — active pill */
+  .glass-nav-active {
+    background: rgba(27, 94, 55, 0.28);
+    border: 1px solid rgba(76, 175, 125, 0.35);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .glass-nav-idle:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  /* ================================================================
+     SOLID MATTE DESIGN SYSTEM — brok-* component classes
+     Opaque surfaces for overlays, panels, chrome, tabs, and sections.
+     ================================================================ */
+
+  /* Solid panel — modals, elevated cards, dialog boxes */
+  .brok-panel {
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-default);
+    background: var(--surface-overlay);
+    box-shadow: var(--shadow-panel), var(--highlight-subtle);
+  }
+
+  /* Solid popover — dropdowns, context menus, notification panels */
+  .brok-popover {
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border-default);
+    background: var(--surface-popover);
+    box-shadow: var(--shadow-popover), var(--highlight-subtle);
+  }
+
+  /* Solid drawer — full-height slide-in panels */
+  .brok-drawer {
+    border-left: 1px solid var(--border-default);
+    background: var(--surface-overlay);
+    box-shadow: var(--shadow-drawer);
+  }
+
+  /* Solid chrome — sidebar, sticky headers, tab bars */
+  .brok-chrome {
+    background: var(--surface-chrome);
+    border-color: var(--border-subtle);
+    box-shadow: var(--highlight-subtle);
+  }
+
+  /* Solid section — dashboard blocks, page sections, card groups */
+  .brok-section {
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-section), var(--highlight-subtle);
+  }
+
+  /* Tab bar container */
+  .brok-tab-bar {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: var(--radius-md);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-subtle);
+  }
+
+  /* Individual tab — idle state */
+  .brok-tab {
+    padding: 0.5rem 1rem;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #8fb3a0;
+    background: transparent;
+    border: 1px solid transparent;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    cursor: pointer;
+  }
+
+  .brok-tab:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: #dfece6;
+  }
+
+  /* Individual tab — active state */
+  .brok-tab-active {
+    padding: 0.5rem 1rem;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #4CAF7D;
+    background: rgba(27, 94, 55, 0.22);
+    border: 1px solid rgba(76, 175, 125, 0.3);
+    cursor: default;
+  }
+
+  /* Nav item — solid active pill (for brok-chrome context) */
+  .brok-nav-active {
+    background: rgba(27, 94, 55, 0.28);
+    border: 1px solid rgba(76, 175, 125, 0.35);
+    box-shadow: var(--highlight-subtle);
+  }
+
+  .brok-nav-idle:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
+
+@layer utilities {
+  .safe-area-pb {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-card-interactive,
+  .glass-btn,
+  .glass-btn-primary,
+  .glass-nav-idle,
+  .glass-field {
+    transition-duration: 0.01ms !important;
+  }
+
+  .glass-card-interactive:hover {
+    transform: none;
+  }
+
+  .glass-btn:active,
+  .glass-btn-primary:active {
+    transform: none;
+  }
+}
